@@ -38,6 +38,7 @@ public class DoctorEntity {
 	private String address;
 	private String city;
 	private String bio;
+	private String gender;
 	
 	@OneToOne
 	@JoinColumn(name = "user_id", unique = true, nullable = false)

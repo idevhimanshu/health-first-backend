@@ -15,6 +15,7 @@ import com.healthfirst.dto.responses.DoctorSummaryDto;
 import com.healthfirst.entity.DoctorEntity;
 import com.healthfirst.entity.UserEntity;
 import com.healthfirst.exception.ResourceAlreadyExitisException;
+import com.healthfirst.exception.ResourceNotFoundException;
 import com.healthfirst.repository.DoctorRepository;
 import com.healthfirst.repository.UserRepository;
 
@@ -75,6 +76,21 @@ public class DoctorService {
 
 		return ApiResponse.success("Profile Created Successfully", responseDto);
 
+	}
+	
+	public ApiResponse<DoctorProfileResponseDto> getDoctorDetails(long id){
+		DoctorEntity doctorEntity = doctorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("This is doctor id is register with us anymore."));
+		DoctorProfileResponseDto responseDto = DoctorProfileResponseDto.builder().gender(doctorEntity.getGender())
+				.address(doctorEntity.getAddress())
+				.bio(doctorEntity.getBio())
+				.city(doctorEntity.getCity())
+				.consultantFee(doctorEntity.getConsultantFee())
+				.experienceyear(doctorEntity.getExperienceyear())
+				.hospitalName(doctorEntity.getHospitalName())
+				.image(doctorEntity.getUser().getImage())
+				.name(doctorEntity.getUser().getName())
+				.build();
+		return ApiResponse.success("Success", responseDto);
 	}
 
 }

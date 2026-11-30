@@ -28,7 +28,6 @@ import lombok.RequiredArgsConstructor;
 @SecurityRequirement(name = "bearerAuth")
 public class DoctorController {
 	
-	
 	private final DoctorService doctorService;
 
 	@PostMapping("/doctor-profile")
@@ -49,6 +48,12 @@ public class DoctorController {
 	@GetMapping("/search")
 	public ApiResponse<List<DoctorSummaryDto>> search(@RequestParam(value = "specializaiton", required = false) String name){
 		return doctorService.search(name);
+	}
+	
+	@PreAuthorize("hasRole('ROLE_USER')")
+	@GetMapping("/details")
+	public ApiResponse<DoctorProfileResponseDto> getDoctorProfileDetails(long id){
+		return doctorService.getDoctorDetails(id);
 	}
 
 }
