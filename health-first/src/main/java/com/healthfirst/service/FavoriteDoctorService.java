@@ -28,9 +28,9 @@ public class FavoriteDoctorService {
 	private final UserRepository userRepository;
 	private final DoctorRepository doctorRepository;
 	
-	public ApiResponse<Boolean> toggleFavorite(@PathVariable long doctorId, UserDetails user){
+	public ApiResponse<Boolean> toggleFavorite(@PathVariable long doctorId, long userId){
 		
-		UserEntity userEntity = userRepository.findByEmail(user.getUsername()).orElseThrow(() -> new ResourceNotFoundException("This user is not register with us"));
+		UserEntity userEntity = userRepository.findById(userId).orElseThrow(() -> new ResourceNotFoundException("This user is not register with us"));
 		DoctorEntity doctorEntity = doctorRepository.findById(doctorId).orElseThrow(() -> new ResourceNotFoundException("This doctor is not register with us"));
 		Optional<FavoriteDoctors> exiting = favoriteDoctorRepository.findByUserIdAndDoctorId(userEntity.getId(), doctorId);
 		if (exiting.isPresent()) {

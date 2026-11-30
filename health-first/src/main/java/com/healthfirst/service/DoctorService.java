@@ -1,6 +1,9 @@
 package com.healthfirst.service;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,6 +20,7 @@ import com.healthfirst.entity.UserEntity;
 import com.healthfirst.exception.ResourceAlreadyExitisException;
 import com.healthfirst.exception.ResourceNotFoundException;
 import com.healthfirst.repository.DoctorRepository;
+import com.healthfirst.repository.FavoriteDoctorRepository;
 import com.healthfirst.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -27,12 +31,20 @@ public class DoctorService {
 
 	private final DoctorRepository doctorRepository;
 	private final UserRepository userRepository;
+	private final FavoriteDoctorRepository favoriteDoctorRepository;
 
-	public ApiResponse<List<DoctorSummaryDto>> getAllDoctorList() {
+	public ApiResponse<List<DoctorSummaryDto>> getAllDoctorList(Long userId) {
 		List<DoctorEntity> doctorList = doctorRepository.findAll();
+
+		Set<Long> favoriteDoctorIds = (userId != null)
+	            ? new HashSet<>(favoriteDoctorRepository.findFavoriteDoctorIdsByUserId(userId))
+	            : Collections.emptySet();
+		
+		
 		List<DoctorSummaryDto> dtoList = doctorList.stream()
-				.map(doctor ->  new DoctorSummaryDto(doctor.getId(), doctor.getUser().getName(), doctor.getUser().getGender(), doctor.getUser().getImage(), doctor.getSpecialization(), 0, 0, false))
+				.map(doctor ->  new DoctorSummaryDto(doctor.getId(), doctor.getUser().getName(), doctor.getUser().getGender(), doctor.getUser().getImage(), doctor.getSpecialization(), 0, 0, favoriteDoctorIds.contains(doctor.getId())))
 				.toList();
+		
 		return ApiResponse.success("Success", dtoList);
 	}
 
@@ -45,9 +57,10 @@ public class DoctorService {
 		return ApiResponse.success("Success", dtoList);
 	}
 
-	public ApiResponse<DoctorProfileResponseDto> createDoctorProfile(UserDetails user,
+	public ApiResponse<DoctorProfileResponseDto> createDoctorProfile(long userId,
 			DoctorProfileRequestDto request) {
-		UserEntity userEntity = userRepository.findByEmail(user.getUsername())
+	
+		UserEntity userEntity = userRepository.findById(userId)
 				.orElseThrow(() -> new UsernameNotFoundException("User is not register with us"));
 
 		if (userEntity.getRole() != "ROLE_DOCTOR") {

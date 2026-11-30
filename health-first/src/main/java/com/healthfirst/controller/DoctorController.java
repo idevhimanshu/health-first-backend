@@ -31,17 +31,17 @@ public class DoctorController {
 	private final DoctorService doctorService;
 
 	@PostMapping("/doctor-profile")
-	@PreAuthorize("hasRole(ROLE_DOCTOR")
-	public ApiResponse<DoctorProfileResponseDto> createDoctorProfile(@AuthenticationPrincipal UserDetails userDetails,
+	@PreAuthorize("hasRole('ROLE_DOCTOR')")
+	public ApiResponse<DoctorProfileResponseDto> createDoctorProfile(@AuthenticationPrincipal long userId,
 			@RequestBody DoctorProfileRequestDto request) {
-
-		return doctorService.createDoctorProfile(userDetails, request);
+		
+		return doctorService.createDoctorProfile(userId, request);
 	}
 	
 	@PreAuthorize("hasRole('ROLE_USER')")
 	@GetMapping("/doctors")
-	public ApiResponse<List<DoctorSummaryDto>> getDoctorList() {
-		return doctorService.getAllDoctorList();
+	public ApiResponse<List<DoctorSummaryDto>> getDoctorList(@AuthenticationPrincipal long userId) {
+		return doctorService.getAllDoctorList(userId);
 	}
 	
 	@PreAuthorize("hasRole('ROLE_USER')")

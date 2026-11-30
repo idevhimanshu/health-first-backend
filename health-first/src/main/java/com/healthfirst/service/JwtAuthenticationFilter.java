@@ -38,9 +38,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
 		if (header != null && header.startsWith("Bearer ")) {
 			token = header.substring(7);
+			System.out.println(token);
 			username = jwtService.extractUsername(token);
+			System.out.println(username);
 			role = jwtService.extractRole(token);
+			System.out.println(role);
 			userId = jwtService.extractUserId(token);
+			System.out.println(userId);
 		}
 
 		if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
