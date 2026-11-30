@@ -80,7 +80,8 @@ public class DoctorService {
 	
 	public ApiResponse<DoctorProfileResponseDto> getDoctorDetails(long id){
 		DoctorEntity doctorEntity = doctorRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("This is doctor id is register with us anymore."));
-		DoctorProfileResponseDto responseDto = DoctorProfileResponseDto.builder().gender(doctorEntity.getGender())
+		DoctorProfileResponseDto responseDto = DoctorProfileResponseDto.builder()
+				.gender(doctorEntity.getGender())
 				.address(doctorEntity.getAddress())
 				.bio(doctorEntity.getBio())
 				.city(doctorEntity.getCity())
@@ -89,6 +90,9 @@ public class DoctorService {
 				.hospitalName(doctorEntity.getHospitalName())
 				.image(doctorEntity.getUser().getImage())
 				.name(doctorEntity.getUser().getName())
+				.specialization(doctorEntity.getSpecialization())
+				.qualification(doctorEntity.getQualification())
+				.licenseNumber(doctorEntity.getLicenseNumber())
 				.build();
 		return ApiResponse.success("Success", responseDto);
 	}
